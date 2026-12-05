@@ -9,7 +9,8 @@
     "check": "npm run test:unit && npm run build && npm run bundle:direct && npm run test:browser",
     "test:unit": "vitest run",
     "test:browser": "playwright test",
-    "bundle:direct": "node scripts/build-direct.mjs"
+    "bundle:direct": "node scripts/build-direct.mjs",
+    "coverage:report": "vitest run --config .github/coverage/vitest.config.mjs --coverage.enabled=true --coverage.provider=istanbul --coverage.include='src/*.ts' --coverage.exclude=src/vite-env.d.ts --coverage.reporter=text --coverage.reporter=text-summary"
   },
   "dependencies": {
     "@vitejs/plugin-basic-ssl": "^2.1.0",
@@ -19,7 +20,9 @@
     "@playwright/test": "^1.55.1",
     "@types/node": "^24.5.2",
     "@types/three": "^0.187.0",
+    "@vitest/coverage-istanbul": "5.1.0",
     "esbuild": "^0.28.2",
+    "jsdom": "29.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
     "vitest": "^5.1.0"
