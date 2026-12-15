@@ -43,3 +43,38 @@ describe("teaching battle", () => {
     expect(battle.log[0]).toContain("Kael can catch it");
   });
 });
+
+describe("combat action boundaries", () => {
+  it("takes the enemy turn against the active party member without mutating the input", () => {
+    const enemyTurn = partySwap(createTeachingBattle(), "orun");
+    expect(getCurrentActor(enemyTurn).id).toBe("skitterfin");
+    const orun = enemyTurn.combatants.find((combatant) => combatant.id === "orun");
+    const next = attack(enemyTurn);
+    expect(orun).toBeDefined();
+    expect(next.combatants.find((combatant) => combatant.id === "orun")?.hp).toBe(
+      orun!.hp - 7
+    );
+    expect(next.log[0]).toMatch(/Skitterfin snaps at Orun/);
+    expect(enemyTurn.log[0]).not.toMatch(/snaps/);
+    const withoutTarget = {
+      ...enemyTurn,
+      combatants: enemyTurn.combatants.map((combatant) =>
+        combatant.side === "party" ? { ...combatant, active: false } : combatant
+      )
+    };
+    expect(attack(withoutTarget)).toBe(withoutTarget);
+  });
+
+  it("keeps the inspect entry unique and leaves completed battles unchanged", () => {
+    const inspected = inspect(inspect(createTeachingBattle()));
+    expect(inspected.inspected).toEqual(["skitterfin"]);
+    const finished = { ...inspected, won: true };
+    expect(attack(finished)).toBe(finished);
+    const noTarget = {
+      ...inspected,
+      combatants: inspected.combatants.filter((combatant) => combatant.side !== "enemy")
+    };
+    expect(attack(noTarget)).toBe(noTarget);
+    expect(inspect(noTarget)).toBe(noTarget);
+  });
+});
