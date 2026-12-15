@@ -264,3 +264,31 @@ test("invalid save shapes fall back without changing the authored save parser's 
   expect(game.tid("board-status").textContent).toBe("Choose a first node.");
   expect(game.save().unlockedNodes).toBe(true);
 });
+
+test("a new run starts without a save and ignores stale battle controls", async () => {
+  const game = await open();
+  expect(game.save()).toBeNull();
+  expect(game.tid("camera-volume").textContent).toMatch(/Village Square/);
+  expect(game.tid("battle-panel").hidden).toBe(true);
+  const log = game.tid("battle-log").textContent;
+  game.click('[data-command="attack"]');
+  game.click('[data-command="inspect"]');
+  game.click('[data-command="swap-orun"]');
+  expect(game.tid("battle-panel").hidden).toBe(true);
+  expect(game.tid("battle-log").textContent).toBe(log);
+  expect(game.save()).toBeNull();
+});
+
+test("rapid mute and unmute reuse a single ambient oscillator", async () => {
+  const game = await open({ suspended: true });
+  const { TidewakeAudio } = await import("../../src/audio");
+  const audio = new TidewakeAudio();
+  await Promise.all([audio.toggle(), audio.toggle(), audio.toggle()]);
+  const ambient = game.nodes.filter((oscillator) => oscillator.frequency.value === 146.8);
+  expect(audio.isMuted).toBe(false);
+  expect(ambient).toHaveLength(1);
+  expect(ambient[0].start).toHaveBeenCalledOnce();
+  await audio.toggle();
+  expect(ambient[0].stop).toHaveBeenCalledOnce();
+  expect(ambient[0].disconnect).toHaveBeenCalledOnce();
+});
